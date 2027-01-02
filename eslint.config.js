@@ -32,7 +32,6 @@ export default [
       'frontend/public',
       'backend/ledger',
       '**/.wrangler',
-      'backend/server/public',
       'backend/server/src/database/compiled-functions.js'
     ]
   },

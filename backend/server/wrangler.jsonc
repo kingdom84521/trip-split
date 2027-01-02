@@ -5,9 +5,6 @@
   "main": "src/index.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
-  // 試驗版的 app 先放在後端的網址上，用真的 Google 和真的手機試。上線的時候拿掉這兩段
-  "build": { "command": "npm run build:trial" },
-  "assets": { "directory": "public" },
   // 每一團有自己的一個，所以一團忙不會卡到別團
   "durable_objects": {
     "bindings": [

@@ -4,5 +4,4 @@ frontend/public
 tests/golden/answers.json
 *.md
 *.yml
-backend/server/public
 backend/server/src/database/compiled-functions.js
