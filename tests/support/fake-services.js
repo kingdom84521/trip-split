@@ -61,7 +61,6 @@ export class FakeServices {
     this.isServerBroken = false;
     this.isPopupBlocked = false; // 瀏覽器不讓 Google 的視窗跳出來
     this.isDenied = false; // 在 Google 那邊按了取消
-    this.pickedFile = ''; // 在 Google 選檔案的視窗選了哪一份
     this.asked = 0; // Google 問過幾次
     this.isLegacyLedger = false; // 試算表貼的是還沒有名單的舊程式
     this.commits = [{ commit: { author: { email: CONTRIBUTOR }, message: 'x' } }];

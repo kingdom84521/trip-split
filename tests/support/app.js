@@ -83,27 +83,7 @@ function answerSignIn(route, services) {
   return route.fulfill({ contentType: 'text/html', body: `<script>location.replace(${JSON.stringify(back)})</script>` });
 }
 
-/** Google 選檔案的視窗，一打開就選好或是取消。 */
-const picker = file => `
-  const chain = () => new Proxy(function () {}, { get: (_, name) => (...args) => {
-    if (name === 'setCallback') setTimeout(() => args[0](${JSON.stringify(
-      file ? { action: 'picked', docs: [{ id: file }] } : { action: 'cancel' }
-    )}), 10);
-    return chain();
-  } });
-  window.gapi = { load: (_, { callback }) => {
-    window.google = { ...window.google, picker: {
-      DocsView: function () { return chain(); }, PickerBuilder: function () { return chain(); },
-      ViewId: {}, DocsViewMode: {}, Response: { ACTION: 'action', DOCUMENTS: 'docs' },
-      Action: { PICKED: 'picked', CANCEL: 'cancel' }, Document: { ID: 'id' }
-    } };
-    callback();
-  } };`;
-
 async function connectFakes(context, services) {
-  await context.route('https://apis.google.com/js/api.js', route =>
-    route.fulfill({ contentType: 'text/javascript', body: picker(services.pickedFile) })
-  );
   await context.route('https://accounts.google.com/**', route => answerSignIn(route, services));
   await context.route(
     url => services.handles(url.href),

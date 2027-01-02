@@ -36,11 +36,6 @@ export class LedgerGateway {
     return { value, state: name === READ ? value : value.state };
   }
 
-  /** 剛搬到新的後端，不用等下次再問。 */
-  markMoved(id) {
-    this.#asked.set(id, { isHere: true, at: this.#now() });
-  }
-
   async #post(trip, body) {
     try {
       if (await this.#isOnServer(trip.id)) return await this.#server.post(`/groups/${trip.id}`, body);

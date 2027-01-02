@@ -131,12 +131,6 @@ test('大阪：AI 寫進資料表的，下次打開就放在最上面的空格�
   );
 });
 
-test('大阪：對不起來的會說是哪一列，不會搬一半', async () => {
-  const sheets = filledSheets();
-  sheets[0].type(4, 10, '沒有這個人');
-  await assert.rejects(() => openOsaka({ sheets }), /「消費紀錄」第 4 列的「沒有這個人」不在名單/);
-});
-
 test('大阪：誰欠誰是試算表的公式算的，網站只讀結果；還錢寫在分帳下面', async () => {
   const g = await openOsaka();
   g.sheet('分帳').type(3, 8, '乙', '甲', 315, 1500);

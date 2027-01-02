@@ -52,7 +52,6 @@ export async function continueOpening(navigation, { landing = HOME, candidate = 
   const { id, info, context } = currentTrip;
   if (!info.solo) {
     if (!context.members.includes(info.me)) return navigation.reset('member', { candidate });
-    if (api.moving.shouldAsk(id)) return navigation.reset('move-trip');
     if ((await mustInstallForNotice(info)) && currentTrip.id === id) return navigation.reset('notice-welcome');
   }
   return currentTrip.id === id && navigation.reset(landing);

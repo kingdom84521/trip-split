@@ -12,7 +12,6 @@ export { Door } from './door.js';
 export { GroupRoom } from './trips/group-room.js';
 
 const MAX_TEXT = 4000;
-const OLD_SCRIPT = /^AKfycb[\w-]{20,200}$/; // 原本用 Apps Script 的團，搬過來還是用一樣的代號
 const MAX_PLACES = 40;
 const INCOMPLETE = '網站的版本太舊了，請重新整理。';
 
@@ -75,21 +74,6 @@ const ROUTES = {
     };
     unwrap(await roomOf(env, id).create(details));
     return { id, key, owner };
-  },
-
-  /** 大阪那一團從 Apps Script 搬過來，代號和通行碼都不變，大家的手機就不用做任何事。 */
-  async 'POST /groups/move'(env, { grant, sheet, id, key }) {
-    if (!OLD_SCRIPT.test(id)) throw new RequestError(INCOMPLETE);
-    const owner = createId();
-    const details = {
-      key: text(key),
-      owner,
-      sheet: text(sheet),
-      kind: 'osaka-kyoto',
-      grant: await grantsOf(env).open(text(grant))
-    };
-    unwrap(await roomOf(env, id).create(details));
-    return { owner };
   }
 };
 

@@ -1,3 +1,4 @@
+import { createTableRequests } from '../../backend/server/src/database/create-tables.js';
 import { Group } from '../../backend/server/src/trips/group.js';
 import { preparing } from '../../backend/server/src/trips/preparing.js';
 import { SheetsGateway } from '../../backend/server/src/google/sheets-gateway.js';
@@ -9,6 +10,7 @@ import { PlacesGateway } from '../../backend/server/src/google/places-gateway.js
 import { createPushKeys, WebPush } from '../../backend/server/src/push/web-push.js';
 import { FakePlaces } from './fake-places.js';
 import { FakeSheet, FakeSpreadsheets } from './fake-spreadsheets.js';
+import { startOsaka } from './osaka-start.js';
 
 /** 用假的 Google 開一個一起的團，跑的是真的後端。 */
 export const BANK_ROWS = [{ date: '2027-02-19', cash_sell: 0.2, spot_sell: 0.198 }];
@@ -74,8 +76,9 @@ export async function openGroup({
   const isOsaka = kind === 'osaka-kyoto';
   if (isOsaka) names.forEach((name, i) => sheet('分帳').type(3 + i, 1, name)); // 本來就填在試算表，搬的時候會讀
   const members = isOsaka ? [] : names;
-  const create = () =>
-    group.create({ key, owner, sheet: FILE, kind, grant: 'grant', prepare: preparing(kind, currencies), members });
+  const prepare = isOsaka ? tabs => createTableRequests({ tabs, firstId: 900, others: [] }) : preparing(currencies);
+  const open = () => group.create({ key, owner, sheet: FILE, kind, grant: 'grant', prepare, members });
+  const create = () => (isOsaka ? startOsaka(open) : open());
   await create();
   const wait = ms => (clock.now += ms);
   wait(60_000);

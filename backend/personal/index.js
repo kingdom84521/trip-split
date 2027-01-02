@@ -14,7 +14,6 @@ import { GrantGateway } from './repositories/grant-gateway.js';
 import { GoogleAccountRepository } from './repositories/google-account-repository.js';
 import { DriveRepository } from './repositories/google/drive-repository.js';
 import { GoogleClient } from './repositories/google/google-client.js';
-import { GooglePicker } from './repositories/google/google-picker.js';
 import { GoogleSignIn } from './repositories/google/google-sign-in.js';
 import { OverviewWriter } from './repositories/google/overview-writer.js';
 import { SpreadsheetRepository } from './repositories/google/spreadsheet-repository.js';
@@ -53,7 +52,6 @@ import { SyncService } from './services/sync/sync-service.js';
 import { TripFiles } from './services/sync/trip-files.js';
 import { TripContexts } from './services/trip-contexts.js';
 import { TripService } from './services/trip-service.js';
-import { TripMoving } from './services/trip-moving.js';
 import { TripTurning } from './services/trip-turning.js';
 
 function createRepositories(window, { serverUrl, now }) {
@@ -159,7 +157,7 @@ function createGoogleServices(repositories, { services, clock, createId, isOnlin
  * 私人的後端：我的花費、代購和自己的試算表，跑在使用者的瀏覽器裡。
  * 前端只能用這裡回傳的東西，不知道資料存在哪裡。
  */
-export function createBackend({ window, serverUrl, pickerKey = '', isDeveloperBuild = false, now = Date.now }) {
+export function createBackend({ window, serverUrl, isDeveloperBuild = false, now = Date.now }) {
   const createId = () => newId(now());
   const repositories = createRepositories(window, { serverUrl, now });
   const { developer, account, database, contributors, preferences, records, purchases } = repositories;
@@ -187,15 +185,6 @@ export function createBackend({ window, serverUrl, pickerKey = '', isDeveloperBu
     planLocks: services.locks,
     sheetLinks: new SheetLinks(account),
     developer: developerMode,
-    moving: new TripMoving({
-      accounts,
-      account,
-      grants: repositories.grants,
-      trips: repositories.trips,
-      ledger: services.ledger,
-      picker: new GooglePicker(window, pickerKey),
-      developer: developerMode
-    }),
     trips: new TripController({ trips: services.trips, connection, contexts }),
     members: new MemberController({ members: services.members }),
     expenses: new ExpenseController({ expenses: services.expenses, itinerary: services.itinerary, contexts, clock }),

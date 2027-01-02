@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { Given, Then, When } from '@cucumber/cucumber';
 import jsQR from 'jsqr';
-import { connectedPhone, control, joinAs, settle } from './app.steps.js';
+import { control, settle } from './app.steps.js';
 
 const shareUrl = world => `https://example.com/?s=${world.group.id}&k=${world.group.key}`;
 
@@ -63,20 +63,6 @@ When('用{word}掃那個 QR code', async function (phone) {
 });
 
 const SCRIPT_ID = 'AKfycb'.padEnd(72, 'x');
-
-Given('「大阪」是用 Apps Script 開的，有 {string}，{word}我開的', async function (names, who) {
-  const members = names.split(' ');
-  this.group = this.services.openOldLedger(SCRIPT_ID, members);
-  this.services.pickedFile = this.services.google.addOsaka('搬過來的旅行', members).id;
-  if (who === '不是') this.services.commits = [{ commit: { author: { email: 'someone@example.com' }, message: 'x' } }];
-  this.draft = await connectedPhone(this);
-  await joinAs(this.draft, this.group, members[0]);
-  this.trip = this.draft.api.trips.find(SCRIPT_ID);
-});
-
-Given('我不會選任何試算表', function () {
-  this.services.pickedFile = '';
-});
 
 Given('「大阪」還在用沒有更新的 Apps Script，有 {string}', function (names) {
   this.group = this.services.openOldLedger(SCRIPT_ID, names.split(' '));

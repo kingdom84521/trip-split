@@ -1,9 +1,10 @@
-import { RequestError } from '../errors.js';
-import { Expense, Member, Payment, Repayment, Settlement, Share } from '../models/records.js';
-import { readDay } from '../sheets/day.js';
-import { EXPENSE, MEMBER_COUNT, PAID, REPAY, SETTLE } from '../database/sources/osaka-layout.js';
-import { readItems } from '../ledger/settled-items.js';
-import { EVERYONE, NOBODY } from '../ledger/terms.js';
+import { RequestError } from '../../backend/server/src/errors.js';
+import { Expense, Member, Payment, Repayment, Settlement, Share } from '../../backend/server/src/models/records.js';
+import { readDay } from '../../backend/server/src/sheets/day.js';
+import { EXPENSE, MEMBER_COUNT, PAID, REPAY, SETTLE } from '../../backend/server/src/database/sources/osaka-layout.js';
+import { readItems } from '../../backend/server/src/ledger/settled-items.js';
+import { EVERYONE, NOBODY } from '../../backend/server/src/ledger/terms.js';
+import { KINDS } from '../../backend/server/src/trips/kinds.js';
 
 const isNumber = value => typeof value === 'number';
 
@@ -125,7 +126,21 @@ class OsakaImport {
   }
 }
 
-export async function importOsaka(details) {
+async function start(details) {
   new OsakaImport(details).run();
   await details.em.flush();
+}
+
+/** 大阪那一團早就開好了，網站不會再開這一種。測試要先有一團，才從原本的試算表做出來。 */
+export async function startOsaka(create) {
+  const kind = KINDS['osaka-kyoto'];
+  const { tabs } = kind;
+  const whole = Object.fromEntries([EXPENSE.TAB, PAID.TAB, REPAY.TAB].map(title => [title, '']));
+  Object.assign(kind, { start, tabs: { ...tabs, ...whole } });
+  try {
+    return await create();
+  } finally {
+    kind.tabs = tabs;
+    delete kind.start;
+  }
 }

@@ -32,11 +32,6 @@ export class GrantGateway {
     return this.#ask('/groups', { grant, sheet, currencies });
   }
 
-  /** 以前用 Apps Script 的團搬過來，代號和通行碼不變。回傳 { owner }。 */
-  moveGroup({ grant, sheet, id, key }) {
-    return this.#ask('/groups/move', { grant, sheet, id, key });
-  }
-
   async #ask(path, body) {
     const { value, error, status } = await this.#server.post(path, body).catch(() => {
       throw new ApiError(ErrorKind.OFFLINE, OFFLINE);

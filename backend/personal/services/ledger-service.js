@@ -26,12 +26,6 @@ export class LedgerService {
     return this.#call(tripId, 'webLoad');
   }
 
-  /** 這一團剛搬到新的後端。 */
-  follow(tripId) {
-    this.#gateway.markMoved(tripId);
-    return this.load(tripId);
-  }
-
   /** 同一個 requestId 送兩次只會記一次，所以斷線重按不會重複。 */
   saveExpense(tripId, requestId, expense) {
     return this.#send(tripId, 'webSaveExpense', requestId, expense);

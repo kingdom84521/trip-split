@@ -32,7 +32,6 @@ import { fullPage } from '../pages/welcome/full/index.js';
 import { helloPage } from '../pages/welcome/hello/index.js';
 import { loadingPage } from '../pages/welcome/loading/index.js';
 import { memberPage } from '../pages/welcome/member/index.js';
-import { moveTripPage } from '../pages/welcome/move-trip/index.js';
 import { noticeWelcomePage } from '../pages/welcome/notice-welcome/index.js';
 import { storagePage } from '../pages/welcome/storage/index.js';
 
@@ -43,7 +42,6 @@ export const pages = [
   memberPage,
   storagePage,
   fullPage,
-  moveTripPage,
   noticeWelcomePage,
   tripsPage,
   newTripPage,

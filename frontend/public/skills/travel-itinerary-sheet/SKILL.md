@@ -1,20 +1,23 @@
 ---
 name: "travel-itinerary-sheet"
-description: "Plan a self-guided trip and produce a Google Sheet (itinerary tabs, places-to-visit tab, restaurant and activity lists, hotel comparison, travel-time table with a calculator). Use when the user wants to plan a trip, build an itinerary, find or compare hotels against a list of requirements, find restaurants or activities for a travel group, look up or update travel times between places, make a travel spreadsheet, or get attraction recommendations."
+description: "Plan a self-guided trip in the spreadsheet of the travel app 旅遊錢錢助手: itinerary, places to visit, restaurant and activity lists, hotel comparison, travel-time table. Use when the user wants to plan or change a trip that was opened in that app, find or compare hotels, restaurants, activities or attractions for it, or look up travel times between its places."
 ---
 
-# Trip planning -> Google Sheet
+# Trip planning for 旅遊錢錢助手
 
-The deliverable is one Google Sheet holding a 「想去的地點」 tab plus several alternative itinerary tabs (「行程 A」「行程 B」「行程 C」...), so a travel group can compare complete plans and choose one. Its format follows the template "日本兩天自由行":
-https://docs.google.com/spreadsheets/d/1OhHo53G-2PlA6uwJTDtXS8q2k8Wdt3Kps6VzhpKbfPo/edit
+The app (https://kingdom84521.github.io/trip-money-helper/) shows the itinerary on the phone and guides the group through each day. This skill fills the spreadsheet of a trip that already exists in the app: the itinerary tab that the app reads, plus tabs that help the group decide, such as 「想去的地方」 and several alternative itineraries (「行程 A」「行程 B」「行程 C」...).
 
-The sheet content stays in Traditional Chinese (tab names, headers, notes), matching the template.
+**The app creates the spreadsheet. Never create one, copy one or use another file**, even when asked: the app would not read it. Everything goes into tabs of that one file.
 
-Three parts can run on their own, at any point, including on a spreadsheet that already exists: "Hotel search", "Restaurant and activity lists" and "Travel-time table". In that case add the tabs to that spreadsheet instead of creating a new one.
+The sheet content stays in Traditional Chinese (tab names, headers, notes).
+
+The variant tabs follow the layout and the level of detail of this example. Only read it: https://docs.google.com/spreadsheets/d/1OhHo53G-2PlA6uwJTDtXS8q2k8Wdt3Kps6VzhpKbfPo/edit
+
+Three parts can run on their own, at any point: "Hotel search", "Restaurant and activity lists" and "Travel-time table".
 
 Whenever you open a spreadsheet that already has a 「移動時間表」 tab, do the version check described in "Travel-time table" first.
 
-For shared expenses (who paid, who owes whom), use the `expense-split-sheet` skill if it is available and add its tabs to the same spreadsheet. A spreadsheet made by the travel app (see below) already has shared expenses: never add those tabs there.
+For shared expenses (who paid, who owes whom), use the `expense-split-sheet` skill. Never add expense tabs of your own.
 
 **One change updates everything linked to it, in the same turn, without asking.** Adding, renaming or removing a place, hotel or itinerary tab also means updating the travel-time table, the version string, the itinerary tabs and every list that shows it. Before deleting a tab or a column, find the formulas that read it and replace them first, then check that no #REF! or 「還沒查」 is left.
 
@@ -27,27 +30,27 @@ The work has four phases. **Confirm each phase with the user before moving to th
 
 ---
 
-## First question: did the user come from the travel app?
+## Which spreadsheet
 
-Ask this before anything else, unless the conversation already answers it: 「你是從旅遊錢錢助手 app 過來的嗎？」 The app is https://kingdom84521.github.io/trip-money-helper/ and it creates its own Google Sheets.
+This skill is the same for every trip. The user says which trip it is by pasting the prompt from the app (「設定」 > 「用 AI 幫忙」 > 「這一團的提示詞」), which holds the link.
 
-If the answer is no, skip this section and continue as usual.
+- No link in the conversation: ask for that prompt. Only the person who set up the trip can see it.
+- No trip yet: ask the user to open one in the app first, then to paste the prompt. Questions about the trip can be discussed meanwhile, but write nothing to any other file.
+- The user already has an itinerary somewhere else: use it as the answers to Phase 1, look up what the app needs and it lacks (stations, changes, times), and write the complete days into the app's spreadsheet. Do not copy incomplete rows.
 
-If the answer is yes, ask for these together, in one message:
+Ask at the same time for everything the whole job needs, so that nobody has to come back for a second permission:
 
-1. **The link to the spreadsheet the app created.** Tell the user where it is: open the trip in the app, and on the 「行程」 page press 「在試算表填行程」, then copy the address. For a trip shared with others, the person who set it up has the link. Without the link, do not create a new spreadsheet: the app would not read it.
-2. **Every permission the whole job needs**, so that nobody has to come back for a second one:
-   - Google Sheets and Google Drive connected to the Google account the app uses, or 「編輯者」 access to that spreadsheet for the connected account
-   - a browser for official timetables, Google Maps times and booking sites, and which browser may be used
-   - whether existing rows may be changed, or only empty ones filled
+- 「編輯者」 access to that spreadsheet for the Google account you are connected to
+- a browser for official timetables, Google Maps times and booking sites, and which browser may be used
+- whether existing rows may be changed, or only empty ones filled
 
-Then open the link and read the tab names and the header rows before writing. If the spreadsheet cannot be opened or edited, say which permission is missing. If you have no way to write to Google Sheets at all, give the rows as tab-separated text in the column order of that tab, ready to paste. If neither 「行程」 nor 「分帳行程」 has the columns below or day blocks, it is the wrong file: say so and ask for the link again.
+Then open the link and read the tab names and the header rows before writing. If it cannot be opened or edited, say which permission is missing. If you have no way to write to Google Sheets at all, give the rows as tab-separated text in the column order of that tab, ready to paste. If neither 「行程」 nor 「分帳行程」 has the columns below or day blocks, it is the wrong file: say so and ask for the prompt again.
 
-### Writing the itinerary for the app
+### The itinerary tab that the app reads
 
-Exception: if the 「行程」 tab is already laid out in day blocks (「第N天 (MM/DD)」 with a three-level header), that spreadsheet was made with this skill before the app supported it, and its own script reads that layout. Keep the day blocks and follow Phase 4 unchanged. Otherwise:
+Exception: if the 「行程」 tab is already laid out in day blocks (「第N天 (MM/DD)」 with a three-level header), that spreadsheet is older than the app, which still reads it. Keep the day blocks and write the days in the format of the variant tabs. Otherwise:
 
-The app's format replaces 「Format (follow the template)」 in Phase 4. Do not add day blocks, merged headers or extra columns to this tab. Everything about which points to write still applies: every station, change and taxi stop is its own row.
+Write settled days here, in this format. Do not add day blocks, merged headers or extra columns to this tab. "How to lay out a day" in Phase 4 says which points to write: every station, change and taxi stop is its own row.
 
 - The tab is 「行程」. A shared trip that did not start as a trip of one person has 「分帳行程」 instead; use whichever exists. One row is one point, in order, with these columns: 日期, 時間, 地點, 待幾小時, 怎麼去下一站, 要幾分鐘, 備註, 雨天備案, 地圖, 查班次. 「行程」 also has 座標.
 - 日期: on every row, as `2027/2/22`. 時間: as `9:06`, empty when not decided. Rows without 日期 or 地點 are ignored by the app.
@@ -57,7 +60,7 @@ The app's format replaces 「Format (follow the template)」 in Phase 4. Do not 
 - 地圖 and 查班次: full addresses, not text with a link behind it.
 - 座標: leave it empty. The app looks every point up on Google Maps from 地圖, or from the name when 地圖 is empty, so make every 地圖 address point at the exact place, with the city in the search text.
 - A shared trip also has a hidden tab 「時刻表」. Fill it as described in 「Whole-day timetables」. A trip of one person has no such tab, and the app does not read one.
-- Other tabs from this skill, such as 「想去的地方」 and 「移動時間表」, may be added to the same spreadsheet. The app ignores them.
+- Add the other tabs of this skill, such as 「想去的地方」 and 「移動時間表」, to the same spreadsheet. The app only reads 「想去的餐廳」 and 「想去的活動」 of them, and ignores the rest.
 - Never delete, rename or rearrange the app's own tabs, and never touch the hidden columns 「網站代號」 and 「網站備份」.
 - In a shared trip, hidden tabs whose names start with 「資料_」 hold the records of the app, and 「分帳消費」, 「分帳付款」, 「分帳還錢」, 「分帳結果」 and the members in 「分帳設定」 only show them through formulas. Leave all of them alone, and keep the hidden tabs hidden. To add expenses, follow the `expense-split-sheet` skill, which the user can copy from the same page of the app.
 
@@ -139,10 +142,7 @@ After the interview, send back the consolidated "trip conditions and strategy" a
 
 Before writing to Google Sheets, read the instructions of your own Google Sheets tool or skill, if you have one.
 
-### Creating the spreadsheet
-
-- Default: copy the template spreadsheet above via Google Drive, rename it to 「{destination}{N}天自由行」, and clear the data rows of both tabs (keep headers and formatting).
-- Fallback: if copying fails, create a new spreadsheet and build the headers, merged cells and formatting yourself following the columns below.
+Add the tab to the app's spreadsheet and build the headers and formatting yourself.
 
 ### Columns (header text in Chinese as shown)
 
@@ -187,8 +187,8 @@ Ask the user to review the tab before starting Phase 4.
 ### Staged detail
 
 - Stage 1 (before the group picks): fill each variant with places, time slots, stay times, 特色介紹 and 雨天備案. Write 「待選定方案後排」 in the transport columns.
-- Stage 2 (as soon as any day is settled, whether by picking a variant or by deciding days in conversation): write that day in full, with every point on the way as its own row, per "How to lay out a day". Before writing, open the template spreadsheet and read its 「行程」 tab again, and match its level of detail. A settled day is never written as attractions only.
-- The settled itinerary goes in one tab, 「行程」, that starts directly with the first day block like the template: no title rows, no 「方案特色」, no 「特色介紹」 column. Days that are not settled hold only the hotel and flights, marked 「還沒決定」.
+- Stage 2 (as soon as any day is settled, whether by picking a variant or by deciding days in conversation): write that day in full, with every point on the way as its own row, per "How to lay out a day". Before writing, open the example spreadsheet and read its 「行程」 tab again, and match its level of detail. A settled day is never written as attractions only.
+- Settled days go into the tab that the app reads, in the app's format (see "The itinerary tab that the app reads"): no 「方案特色」, no 「特色介紹」. Days that are not settled hold only the hotel and flights there.
 
 ### 「方案特色」 and 「特色介紹」 are required on variant tabs
 
@@ -198,9 +198,7 @@ Whenever the itinerary is delivered as several variants for a group to choose fr
 - A 「特色介紹」 column placed before 備註: 1-2 sentences per place in the same sales tone. Transfer and accommodation rows may stay blank.
 - The tone may sell, but every fact in it (hours, prices, numbers of trees, events, crowd timing) must come from the Phase 2 verification. Never invent a fact to make the pitch stronger.
 
-### Building each variant tab
-
-### Format (follow the template)
+### Format of a variant tab (follow the example)
 
 Each day is one block:
 
@@ -491,7 +489,7 @@ window.det = async (key, a, b, t, arrive) => { const f = openWin(dirUrl(a, b, t,
 
 Even if some data can't be found or photos won't render, at minimum deliver:
 
-- An openable Google Sheet whose 「想去的地點」 tab and every 「行程 X」 variant tab have headers formatted like the template; every variant tab has its 「方案特色」 area and 「特色介紹」 column
+- In the app's spreadsheet, a 「想去的地方」 tab with the headers above and every 「行程 X」 variant tab with headers formatted like the example; every variant tab has its 「方案特色」 area and 「特色介紹」 column
 - Every place-to-visit has a name, a map link and at least one intro link
 - Each day's itinerary has the order of places, transport method and estimated times
 - A list of items that couldn't be verified / need the user's confirmation (hotel needs are the exception: each one needs a definite answer)

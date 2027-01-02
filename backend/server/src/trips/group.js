@@ -62,7 +62,7 @@ export class Group {
   /** 資料表剛建好是空的，先放進原本就有的資料。全部存好才算開團。 */
   async #start(group, members) {
     const kind = KINDS[group.kind];
-    const workbook = await this.#readWorkbook(group, { ...kind.tabs, ...kind.startTabs });
+    const workbook = await this.#readWorkbook(group, kind.tabs);
     const { createId, sheets } = this.#deps;
     await kind.start({ workbook, em: entityManagerOf(workbook, kind), members, createId });
     if (workbook.isChanged) await sheets.write(this.#token.value, group.sheet, workbook.takeEdits(createId()));

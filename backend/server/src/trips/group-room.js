@@ -43,7 +43,7 @@ export class GroupRoom extends DurableObject {
   }
 
   create({ currencies, ...details }) {
-    return answer(() => this.#group.create({ ...details, prepare: preparing(details.kind, currencies) }));
+    return answer(() => this.#group.create({ ...details, prepare: preparing(currencies) }));
   }
 
   call(key, name, args) {

@@ -141,18 +141,6 @@ export class FakeGoogle {
     return this.active.find(file => file.name === fileName)?.tabs.find(tab => tab.title === title);
   }
 
-  /** 大阪那一份試算表的樣子，只放測試用得到的內容。 */
-  addOsaka(name, members) {
-    const file = this.addOthers(name);
-    const titles = ['消費紀錄', '付款紀錄', '分帳', '計算', '行程', '時刻表'];
-    file.tabs = titles.map((title, i) => Object.assign(new FakeTab({ id: i + 1, title }), { file }));
-    members.forEach((member, i) => this.#tabNamed(file, '分帳').put(i + 2, 0, member));
-    const plan = this.#tabNamed(file, '行程');
-    plan.put(0, 0, '第3天 (02/23)');
-    ['上午 09:30', '黑門市場', '2'].forEach((text, i) => plan.put(1, i, text));
-    return file;
-  }
-
   #create({ name, mimeType, appProperties = {} }) {
     const id = `file${this.nextId++}`;
     if (!name) return { id }; // 圖片用 multipart 上傳
