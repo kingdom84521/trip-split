@@ -113,7 +113,7 @@ function createTripServices(repositories, { clock, createId }) {
     turning: new TripTurning({ trips, contexts, records, purchases, marks, account }),
     debts: new DebtService({ contexts, ledger, preferences, createId }),
     itinerary: new ItineraryService({ contexts, locks, marks, clock }),
-    trips: new TripService({ trips, contexts, records, purchases, ledger, account, rates, members, createId })
+    trips: new TripService({ trips, contexts, records, purchases, marks, ledger, account, rates, members, createId })
   };
 }
 

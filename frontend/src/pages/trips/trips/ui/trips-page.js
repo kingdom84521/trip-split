@@ -9,6 +9,7 @@ const fullText = trip => `現在${trip.solo ? '自己' : '一起'}記帳的人�
 
 function describe(trip) {
   if (api.seats.isFull(trip)) return fullText(trip);
+  if (trip.isLost) return '試算表被刪掉了';
   if (!trip.isLoaded) return '';
   const who = trip.solo ? '只有我' : `${trip.members.length} 個人`;
   return trip.spent ? `${who}，我花了 ${trip.spent}` : who;

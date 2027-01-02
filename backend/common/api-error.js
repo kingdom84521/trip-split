@@ -2,6 +2,7 @@ export const ErrorKind = Object.freeze({
   OFFLINE: 'offline',
   UNAUTHORIZED: 'unauthorized',
   NOT_FOUND: 'not-found',
+  SHEET_GONE: 'sheet-gone',
   UNAVAILABLE: 'unavailable',
   REJECTED: 'rejected'
 });

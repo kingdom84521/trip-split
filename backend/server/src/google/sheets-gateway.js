@@ -1,4 +1,4 @@
-import { RequestError } from '../errors.js';
+import { RequestError, SHEET_GONE } from '../errors.js';
 import { MARK_KEY, Workbook } from '../sheets/workbook.js';
 
 const TIMEOUT_MS = 20_000;
@@ -14,7 +14,7 @@ const READ_FIELDS = [
 const PROBLEMS = {
   401: ['開團的人要重新連接 Google，才能繼續同步。', 409],
   403: ['開團的人的 Google 帳號打不開這份試算表了。', 409],
-  404: ['找不到這一團的試算表，可能被刪掉了。', 409]
+  404: SHEET_GONE
 };
 
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));

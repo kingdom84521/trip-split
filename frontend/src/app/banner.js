@@ -16,11 +16,22 @@ const developerBar = onTurnOff =>
     h('button', { type: 'button', onclick: onTurnOff }, '關掉')
   );
 
+/** 大家共用的試算表被刪掉了。自己的花費還能記，所以只提醒，不擋住整個畫面。 */
+const lostBar = onExplain =>
+  currentTrip.isOpen &&
+  currentTrip.info.isLost &&
+  h(
+    'div',
+    { class: 'developer', role: 'status' },
+    h('b', {}, '這一團的試算表被刪掉了'),
+    h('button', { type: 'button', onclick: onExplain }, '怎麼辦')
+  );
+
 /** 每一頁最上面的提醒。 */
-export const createBanner = redraw => () => {
+export const createBanner = (redraw, explainLost) => () => {
   const turnOff = () => {
     api.developer.setUnlocked(false);
     redraw();
   };
-  return h('div', { class: 'banner' }, offlineBar(), developerBar(turnOff));
+  return h('div', { class: 'banner' }, offlineBar(), lostBar(explainLost), developerBar(turnOff));
 };

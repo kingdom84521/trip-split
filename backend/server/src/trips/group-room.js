@@ -1,6 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { answer } from '../answer.js';
 import { doorOf } from '../door.js';
+import { DriveGateway } from '../google/drive-gateway.js';
 import { PlacesGateway } from '../google/places-gateway.js';
 import { SheetsGateway } from '../google/sheets-gateway.js';
 import { SignIn } from '../google/sign-in.js';
@@ -21,6 +22,7 @@ export class GroupRoom extends DurableObject {
     this.#group = new Group(ctx.storage, {
       signIn: new SignIn(env, fetch),
       sheets: new SheetsGateway({ fetch, url: env.SHEETS_URL }),
+      drive: new DriveGateway({ fetch, url: env.DRIVE_URL }),
       vault: new Vault(env.GOOGLE_CLIENT_SECRET),
       bank: new BankRates((code, day) => doorOf(env).bankRow(code, day)),
       push: new WebPush({ fetch, site: env.SITE_ORIGIN }),

@@ -6,6 +6,7 @@ import { Vault } from '../../backend/server/src/google/vault.js';
 import { createId } from '../../backend/server/src/ids.js';
 import { BankBook } from '../../backend/server/src/ledger/rates/bank-book.js';
 import { BankRates } from '../../backend/server/src/ledger/rates/bank-rates.js';
+import { DriveGateway } from '../../backend/server/src/google/drive-gateway.js';
 import { PlacesGateway } from '../../backend/server/src/google/places-gateway.js';
 import { createPushKeys, WebPush } from '../../backend/server/src/push/web-push.js';
 import { FakePlaces } from './fake-places.js';
@@ -39,11 +40,12 @@ export async function openGroup({
   const clock = { now: NOW };
   const sent = [];
   const storage = new FakeStorage();
-  const answers = { push: 201, lookups: 100 };
+  const answers = { isTrashed: false, push: 201, lookups: 100 };
   const places = new FakePlaces();
   pushKeys ??= await createPushKeys();
   const fetch = async (url, init) => {
     if (spreadsheets.handles(url)) return spreadsheets.handle(url, init);
+    if (url.startsWith('https://drive.test/')) return Response.json({ trashed: answers.isTrashed });
     if (places.handles(url)) {
       const { status, json } = places.handle(url, init.body);
       return Response.json(json, { status });
@@ -60,6 +62,7 @@ export async function openGroup({
     new Group(storage, {
       signIn: { refresh: async () => ({ accessToken: 'token', seconds: 3600 }) },
       sheets: new SheetsGateway({ fetch, url: 'https://sheets.test' }),
+      drive: new DriveGateway({ fetch, url: 'https://drive.test' }),
       vault: new Vault('測試'),
       bank: new BankRates((code, day) => book.rowFor(code, day)),
       push: new WebPush({ fetch, site: 'https://site.test', now: () => clock.now }),

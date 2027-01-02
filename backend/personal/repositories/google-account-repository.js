@@ -15,7 +15,7 @@ const NAME = 'google';
  * @property {Object<string, string>} folders 哪一團: 圖片的資料夾
  * @property {Object<string, string>} joins 哪一團: 已經存在雲端的連結
  * @property {string[]} removed 刪掉的紀錄，下次同步時從試算表拿掉
- * @property {string[]} gone 刪掉的團
+ * @property {string[]} gone 拿掉的團，寫的是私人試算表的代號
  * @property {string[]} photosGone 刪掉的圖片
  * @property {Object<string, string>} turned 只有我的團: 變成一起的團之後的代號
  * @property {string[]} was 已經在別支手機變成一起的團

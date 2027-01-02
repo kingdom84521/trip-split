@@ -19,6 +19,12 @@ export class MarkRepository {
     this.#database.write(this.#name, { ...all, [tripId]: { ...all[tripId], [date]: marks } });
   }
 
+  /** 整團的資料都不要了。 */
+  removeTrip(tripId) {
+    const { [tripId]: removed, ...others } = this.#read();
+    this.#database.write(this.#name, others);
+  }
+
   moveTrip(from, to) {
     const { [from]: moved = {}, ...others } = this.#read();
     this.#database.write(this.#name, { ...others, [to]: moved });

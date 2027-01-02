@@ -1,3 +1,5 @@
+import { ErrorKind } from '../../common/api-error.js';
+
 /** 一起的團的帳。每次讀寫都會拿到整團最新的資料，順便存在手機，沒有網路時還看得到。 */
 export class LedgerService {
   #gateway;
@@ -116,20 +118,32 @@ export class LedgerService {
 
   async #call(tripId, name, ...args) {
     const trip = this.#trips.find(tripId);
-    const { value, state } = await this.#gateway.call(trip, name, ...args);
-    if (state) this.#keep(tripId, state);
-    return value;
+    try {
+      const { value, state } = await this.#gateway.call(trip, name, ...args);
+      if (state) this.#keep(tripId, state);
+      return value;
+    } catch (error) {
+      if (error.kind === ErrorKind.SHEET_GONE) this.#markLost(tripId);
+      throw error;
+    }
+  }
+
+  /** 大家共用的試算表被刪掉了。之後讀得到就是還原了，見 #keep。 */
+  #markLost(tripId) {
+    const trip = this.#trips.find(tripId);
+    if (trip) this.#trips.update({ ...trip, isLost: true });
   }
 
   /** 時刻表和每個地點的位置只有讀取時會送，其他時候留著原本的。 */
   #keep(tripId, state) {
+    const trip = this.#trips.find(tripId);
+    if (!trip) return; // 等的時候這一團被拿掉了
     const kept = this.#trips.stateOf(tripId) || {};
     const onlyWhenLoading = state.rides
       ? {}
       : { rides: kept.rides || [], places: kept.places || [], plan: kept.plan || state.plan };
     this.#trips.saveState(tripId, { ...state, ...onlyWhenLoading });
-    const trip = this.#trips.find(tripId);
-    if (trip && trip.title !== state.title) this.#trips.update({ ...trip, title: state.title });
+    if (trip.title !== state.title || trip.isLost) this.#trips.update({ ...trip, title: state.title, isLost: false });
     this.#membership.follow(tripId);
   }
 }

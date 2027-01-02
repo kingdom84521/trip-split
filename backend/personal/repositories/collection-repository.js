@@ -43,6 +43,11 @@ export class CollectionRepository {
     this.#replace(this.#items.filter(item => item.id !== id));
   }
 
+  /** 整團的資料都不要了。 */
+  removeTrip(tripId) {
+    this.#replace(this.#items.filter(item => item.trip !== tripId));
+  }
+
   /** 整團的資料換到另一團。 */
   moveTrip(from, to) {
     this.#replace(this.#items.map(item => (item.trip === from ? { ...item, trip: to, at: this.#now() } : item)));

@@ -2,19 +2,7 @@ import { currentTrip } from '../../../../entities/trip/index.js';
 import { connect, connectBox, syncText } from '../../../../features/connect-google/index.js';
 import { api, SyncState } from '../../../../shared/api/index.js';
 import { h } from '../../../../shared/lib/index.js';
-import { box, button, confirmButton, line, linkButton, muted, pageHeader } from '../../../../shared/ui/index.js';
-
-function removeTrip(page) {
-  api.trips.remove(currentTrip.id);
-  currentTrip.select('');
-  history.replaceState(history.state, '', currentTrip.address);
-  page.reset('trips');
-}
-
-/** 只有沒有任何紀錄的團可以刪。 */
-const removeButton = page =>
-  api.trips.canRemove(currentTrip.id) &&
-  confirmButton(page, { text: '刪掉這團', confirm: '確定刪掉', onConfirm: () => removeTrip(page) });
+import { box, button, line, linkButton, muted, pageHeader } from '../../../../shared/ui/index.js';
 
 const phoneOnlyView = page =>
   connectBox(page, { title: '存在我的 Google', text: '換手機也不會不見，還有總覽。只會碰這個 app 建立的檔案。' });
@@ -38,6 +26,6 @@ export const mySheetPage = {
   onShow: () => api.account.prepare(),
   render: page => ({
     header: pageHeader(page, '我的試算表'),
-    main: [api.sync.status.state === SyncState.PHONE_ONLY ? phoneOnlyView(page) : syncedView(page), removeButton(page)]
+    main: api.sync.status.state === SyncState.PHONE_ONLY ? phoneOnlyView(page) : syncedView(page)
   })
 };

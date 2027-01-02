@@ -4,6 +4,7 @@ const TIMEOUT_MS = 45_000;
 const ASK_TIMEOUT_MS = 4000;
 const ASK_AGAIN_MS = 600_000;
 const SERVER_ERROR = 500;
+const SHEET_GONE = 410;
 const READ = 'webLoad';
 const OFFLINE_READ = '現在連不上，請看一下網路。';
 const OFFLINE_WRITE = '沒有存到，網路可能不穩。你填的內容還在，請再按一次，不會重複記。';
@@ -31,6 +32,7 @@ export class LedgerGateway {
   /** 回傳 { value, state }。state 是整團最新的資料，每次寫入都會一起送回來。 */
   async call(trip, name, ...args) {
     const { value, error, status } = await this.#post(trip, { key: trip.key, name, args });
+    if (error && status === SHEET_GONE) throw new ApiError(ErrorKind.SHEET_GONE, error);
     if (error && status < SERVER_ERROR && isForPeople(error)) throw new ApiError(ErrorKind.REJECTED, error);
     if (error || !value) throw new ApiError(ErrorKind.UNAVAILABLE, BROKEN); // 可能已經做了才出錯
     return { value, state: name === READ ? value : value.state };

@@ -76,7 +76,6 @@ When('把 {string} 永久刪除', function (name) {
 });
 
 When('刪掉這一團', function () {
-  assert.ok(this.api.trips.canRemove(this.trip.id));
   this.api.trips.remove(this.trip.id);
 });
 
@@ -212,4 +211,19 @@ Then('{string} 的 {string} 我付了 {int}，分擔 {int}', function (title, it
 
 Then('新手機上我是 {string}', function (name) {
   assert.equal(this.newPhone.api.trips.find(this.trip.id).me, name);
+});
+
+When('從垃圾桶還原全部的試算表', function () {
+  this.google.files.forEach(file => Object.assign(file, { trashed: false }));
+});
+
+Then('雲端只剩 {string}', function (name) {
+  assert.deepEqual(
+    this.google.active.map(file => file.name),
+    [name]
+  );
+});
+
+Then('手機上沒有團', function () {
+  assert.deepEqual(this.api.trips.list(), []);
 });

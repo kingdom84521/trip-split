@@ -53,10 +53,7 @@ export class TripController {
     return this.#trips.finishWelcome(id);
   }
 
-  canRemove(id) {
-    return this.#trips.canRemove(id);
-  }
-
+  /** 從我的清單拿掉，大家共用的那一份不會動。 */
   remove(id) {
     return this.#trips.remove(id);
   }

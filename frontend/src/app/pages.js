@@ -19,6 +19,7 @@ import { movePhonePage } from '../pages/settings/move-phone/index.js';
 import { myNamePage } from '../pages/settings/my-name/index.js';
 import { mySheetPage } from '../pages/settings/my-sheet/index.js';
 import { noticePage } from '../pages/settings/notice/index.js';
+import { removeTripPage } from '../pages/settings/remove-trip/index.js';
 import { settingsPage } from '../pages/settings/settings/index.js';
 import { shareTripPage } from '../pages/settings/share-trip/index.js';
 import { skillsPage } from '../pages/settings/skills/index.js';
@@ -72,5 +73,6 @@ export const pages = [
   movePhonePage,
   mySheetPage,
   installPage,
-  skillsPage
+  skillsPage,
+  removeTripPage
 ];

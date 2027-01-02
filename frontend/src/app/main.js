@@ -18,7 +18,10 @@ const SHORTCUTS = { quick: 'record', day: 'itinerary', buy: 'purchases' };
 const DEBTS_HASH = '#debts'; // 按下通知時的網址
 
 function createScreen(root) {
-  const banner = createBanner(() => screen.draw({ keepScroll: true }));
+  const banner = createBanner(
+    () => screen.draw({ keepScroll: true }),
+    () => screen.current.entry.name !== 'remove-trip' && screen.open('remove-trip')
+  );
   const screen = new Screen({ pages, root, banner, address: () => currentTrip.address, onChangePage: hideToast });
   return screen;
 }

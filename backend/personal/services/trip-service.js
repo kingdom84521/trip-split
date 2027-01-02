@@ -1,6 +1,7 @@
 import { ApiError, ErrorKind } from '../../common/api-error.js';
 import { netTotals } from '../domain/expense-ledger.js';
 import { PurchaseKind } from '../domain/purchase.js';
+import { privateKey } from './sync/file-keys.js';
 import { EMPTY_STATE, HOME_CURRENCY } from './trip-contexts.js';
 
 const WITHOUT_CENTS = ['JPY', 'KRW', 'VND', 'TWD'];
@@ -14,17 +15,19 @@ export class TripService {
   #contexts;
   #records;
   #purchases;
+  #marks;
   #ledger;
   #account;
   #rates;
   #members;
   #createId;
 
-  constructor({ trips, contexts, records, purchases, ledger, account, rates, members, createId }) {
+  constructor({ trips, contexts, records, purchases, marks, ledger, account, rates, members, createId }) {
     this.#trips = trips;
     this.#contexts = contexts;
     this.#records = records;
     this.#purchases = purchases;
+    this.#marks = marks;
     this.#ledger = ledger;
     this.#account = account;
     this.#rates = rates;
@@ -114,20 +117,17 @@ export class TripService {
     this.#purchases.merge(known.filter(item => Object.values(PurchaseKind).includes(item.kind)));
   }
 
-  /** 只有沒有任何紀錄的團可以刪。 */
-  canRemove(id) {
-    const { trip, records, purchases, state } = this.#contexts.of(id);
-    return Boolean(trip.solo) && !records.length && !purchases.length && !(state.plan || []).length;
-  }
-
   /** 只從這支手機拿掉，不會動到試算表。 */
   forget(id) {
     this.#trips.remove(id);
   }
 
+  /** 從自己的清單拿掉。自己的試算表下次同步時丟到垃圾桶，大家共用的那一份不會動。 */
   remove(id) {
+    const key = privateKey(this.#trips.find(id));
+    [this.#records, this.#purchases, this.#marks].forEach(each => each.removeTrip(id));
     this.#trips.remove(id);
-    this.#account.update(account => ({ gone: [...account.gone, id] }));
+    this.#account.update(account => ({ gone: [...account.gone, key] }));
   }
 
   /** 換成最新的資料。只有自己的團要自己查匯率。 */

@@ -60,7 +60,8 @@ function tripGroup(page) {
     setting(info.solo ? '找朋友一起' : '分享這團', '', () => page.open('share-trip')),
     !info.solo && setting('收錢通知', NOTICE_TEXT[noticeState(currentTrip.id)], () => page.open('notice')),
     setting('我的試算表', syncText(), () => page.open('my-sheet')),
-    api.sheetLinks.itinerary(info) && setting('用 AI 幫忙', '', () => page.open('skills'))
+    api.sheetLinks.itinerary(info) && setting('用 AI 幫忙', '', () => page.open('skills')),
+    setting('把這團拿掉', '', () => page.open('remove-trip'))
   );
 }
 

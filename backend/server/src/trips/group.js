@@ -1,4 +1,4 @@
-import { RequestError } from '../errors.js';
+import { RequestError, SHEET_GONE } from '../errors.js';
 import { PHONE_ACTIONS } from '../controllers/phone-controller.js';
 import { WRITES } from '../controllers/trip-controller.js';
 import { PlaceKeeper } from '../places/place-keeper.js';
@@ -10,6 +10,7 @@ const TIME_ZONE = 'Asia/Taipei';
 const READ_AGAIN_MS = 55_000; // 有人在試算表改，最慢一分鐘看得到
 const WRITE_AGAIN_MS = 2_000; // 寫之前要看最新的。好幾個人剛好同時記，才一起用同一次讀到的
 const LIST_TABS_MS = 600_000;
+const CHECK_TRASH_MS = 55_000;
 const SPARE_MS = 60_000; // Google 的權限快過期的就先換新的
 const BAD_RANGE = 400;
 
@@ -24,12 +25,13 @@ export class Group {
   #deps;
   #token = null;
   #tabs = null;
+  #keptUntil = 0; // 在這之前不用再問試算表是不是被刪掉了
   #session = null;
   #places;
   #lastSaved = '';
   #queue = Promise.resolve();
 
-  /** deps 是 { signIn, sheets, vault, bank, push, pushKeys, maps, takeLookups, createId, now } */
+  /** deps 是 { signIn, sheets, drive, vault, bank, push, pushKeys, maps, takeLookups, createId, now } */
   constructor(storage, deps) {
     this.#storage = storage;
     this.#deps = deps;
@@ -138,7 +140,8 @@ export class Group {
     const { push, pushKeys, createId, bank, now } = this.#deps;
     this.#session = null;
     const kind = KINDS[group.kind];
-    const workbook = await this.#readWorkbook(group, kind.tabs);
+    await this.#accessToken(group); // 先換好，下面兩件事才不會各換一次
+    const [workbook] = await Promise.all([this.#readWorkbook(group, kind.tabs), this.#requireKept(group)]);
     const session = new Session({
       workbook,
       kind,
@@ -153,6 +156,14 @@ export class Group {
       places: await this.#places.open()
     });
     this.#session = await session.open();
+  }
+
+  /** 丟到垃圾桶的還寫得進去，要擋下來，不然記的帳會跟著消失。還原之後馬上就能用。 */
+  async #requireKept(group) {
+    const { drive, now } = this.#deps;
+    if (now() < this.#keptUntil) return;
+    if (await drive.isTrashed(await this.#accessToken(group), group.sheet)) throw new RequestError(...SHEET_GONE);
+    this.#keptUntil = now() + CHECK_TRASH_MS;
   }
 
   async #readWorkbook(group, wanted) {

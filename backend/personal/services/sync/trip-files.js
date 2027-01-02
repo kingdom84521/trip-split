@@ -47,7 +47,9 @@ export class TripFiles {
     this.#account.update({ files: found, was: all.map(file => file.was).filter(Boolean) });
     for (const file of retired) await this.#retire(file);
     await this.#restoreSoloTrips();
-    for (const file of current.filter(({ join }) => join))
+    const { gone } = this.#account.get();
+    for (const file of current.filter(({ join, key }) => join && !gone.includes(key)))
+      // 剛拿掉的，試算表還沒丟到垃圾桶
       await this.#library.addShared({ ...file.join, title: file.name.replace(TITLE_SUFFIX, '') });
     await this.#rememberOwner();
     this.#account.update({ on: true, file: undefined });
@@ -60,7 +62,7 @@ export class TripFiles {
     this.#account.update(account => ({ files: { ...account.files, [key]: id } }));
   }
 
-  /** 刪掉的團，把它的試算表丟到垃圾桶，30 天內還救得回來。 */
+  /** 拿掉的團，把自己的試算表丟到垃圾桶，30 天內還救得回來。一起的團，大家共用的那一份不會動。 */
   async trashRemoved() {
     const { gone } = this.#account.get();
     for (const key of gone.flatMap(id => [id, publicKey({ id })])) {

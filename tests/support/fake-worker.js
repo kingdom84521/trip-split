@@ -63,6 +63,7 @@ export class FakeWorker {
       GOOGLE_CLIENT_SECRET: 'secret',
       TOKEN_URL,
       MAPS_API_KEY: 'maps',
+      DRIVE_URL: 'https://www.googleapis.com/drive/v3/files',
       SHEETS_URL: 'https://sheets.googleapis.com/v4/spreadsheets',
       GROUPS: new FakeNamespace(ctx => new GroupRoom(ctx, this.#env)),
       DOOR: new FakeNamespace(ctx => new Door(ctx, this.#env))

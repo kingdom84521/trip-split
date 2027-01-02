@@ -526,6 +526,19 @@ test('AI 寫的付款和還錢也會排進去；亂寫的不算，也不會弄�
   );
 });
 
+test('試算表丟到垃圾桶就不能再記，一分鐘內會發現；還原之後馬上可以用', async () => {
+  const g = await openGroup();
+  const dinner = { amount: 1000, payer: '小明', share: ['小明', '小華'] };
+  g.answers.isTrashed = true;
+  const isGone = ({ message, status }) => status === 410 && message.includes('被刪掉了');
+  await assert.rejects(() => g.load(), isGone);
+  await assert.rejects(() => g.spend(dinner), isGone);
+  assert.deepEqual(g.sheet('資料_消費').get(2, 1), '');
+  g.answers.isTrashed = false;
+  await g.spend(dinner);
+  assert.equal((await g.load()).spends.length, 1);
+});
+
 test('國內旅行只有一種錢；銀行連不上時改用 Google 財經；自己填匯率', async () => {
   const g = await openGroup({ bankRows: null });
   assert.equal((await g.load()).rateNames['現金'], 'Google 財經');

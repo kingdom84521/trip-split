@@ -20,10 +20,10 @@ async function refreshInBackground(id) {
   try {
     await api.trips.refresh(id);
     if (currentTrip.id === id) keepAddress(); // 剛剛才認領到自己的名字的話，網址會變
-    dataChanged.send();
   } catch {
-    /* 畫面上面會寫沒有網路 */
+    /* 畫面上面會寫沒有網路，或是試算表被刪掉了 */
   }
+  dataChanged.send();
   if (currentTrip.id !== id) return;
   await checkNotice(id);
   keepRegistered(id).catch(() => {}); // 下次打開再試
