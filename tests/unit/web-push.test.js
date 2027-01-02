@@ -66,11 +66,13 @@ test('有人給錢，收錢的人每一支手機都會收到，寫著還剩多�
   for (const { subscription } of phones) await g.post('webSavePhone', '小明', subscription);
   await g.spend({ amount: 1000, payer: '小明', share: ['小明', '小華'] });
   assert.equal((await give(g)).notice, 'sent');
-  assert.deepEqual(
-    phones.map((phone, i) => phone.read(g.sent[i].body).title),
-    ['小華給了你 100 日圓', '小華給了你 100 日圓']
-  );
-  assert.match(phones[0].read(g.sent[0].body).body, /還要給你 400 日圓/);
+  assert.equal(g.sent.length, 2);
+  phones.forEach(phone => {
+    const { body } = g.sent.find(({ url }) => url === phone.subscription.endpoint); // 同時送的，先後不一定
+    const notice = phone.read(body);
+    assert.equal(notice.title, '小華給了你 100 日圓');
+    assert.match(notice.body, /還要給你 400 日圓/);
+  });
 });
 
 test('改了名字還是收得到；後端重新啟動也記得', async () => {
